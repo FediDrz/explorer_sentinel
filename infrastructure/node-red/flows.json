@@ -1,0 +1,103 @@
+[
+  {
+    "id": "tab",
+    "type": "tab",
+    "label": "Sentinel virtual expedition"
+  },
+  {
+    "id": "broker",
+    "type": "mqtt-broker",
+    "name": "Local MQTT",
+    "broker": "mqtt",
+    "port": "1883",
+    "clientid": "node-red-sentinel",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true
+  },
+  {
+    "id": "in",
+    "type": "mqtt in",
+    "z": "tab",
+    "name": "Scenario commands",
+    "topic": "sentinel/control",
+    "qos": "1",
+    "datatype": "auto",
+    "broker": "broker",
+    "x": 150,
+    "y": 80,
+    "wires": [
+      [
+        "ctl"
+      ]
+    ]
+  },
+  {
+    "id": "ctl",
+    "type": "function",
+    "z": "tab",
+    "name": "Set scenario and reset clock",
+    "func": "try { const v=typeof msg.payload==='string'?JSON.parse(msg.payload):msg.payload; flow.set('control',v); flow.set('tick',0); return msg; } catch(e){return null;}",
+    "outputs": 1,
+    "x": 420,
+    "y": 80,
+    "wires": [
+      [
+        "gen"
+      ]
+    ]
+  },
+  {
+    "id": "timer",
+    "type": "inject",
+    "z": "tab",
+    "name": "Every 2 seconds",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "2",
+    "once": true,
+    "onceDelay": 2,
+    "payload": "",
+    "payloadType": "date",
+    "x": 150,
+    "y": 160,
+    "wires": [
+      [
+        "gen"
+      ]
+    ]
+  },
+  {
+    "id": "gen",
+    "type": "function",
+    "z": "tab",
+    "name": "Generate virtual telemetry",
+    "func": "const base={temp:32,humidity:18,heart:78,water:85,battery:95,fatigue:15,inactivity:0,lat:-24.728,lon:15.368,hazard:false,connected:true,robot:'ready',wind:12};\nconst presets={normal:{},heat:{temp:49,humidity:5,heart:115,water:35,fatigue:65},water:{temp:43,water:8,heart:112},inactive:{temp:44,heart:125,inactivity:30,fatigue:95},equipment:{battery:4,robot:'low battery'},hazard:{hazard:true},blackout:{connected:false},compound:{temp:51,heart:132,water:5,battery:8,inactivity:25,hazard:true},manual:{}};\nlet ctl=flow.get('control')||{scenario:'normal',overrides:{}};\nlet tick=(flow.get('tick')||0)+1; flow.set('tick',tick);\nlet target={...base,...presets[ctl.scenario],...ctl.overrides}; let d={...target,scenario:ctl.scenario};\nif(['heat','water','compound'].includes(ctl.scenario)){let p=Math.min(1,tick/8); for(let k of ['temp','water','heart','fatigue'])d[k]=Math.round((base[k]+(target[k]-base[k])*p)*10)/10;}\nif(ctl.scenario==='normal'){d.temp+=Math.sin(tick/3)*1.3; d.heart+=Math.round(Math.sin(tick/2)*3);}\nif(ctl.scenario!=='manual'){d.lat+=Math.min(tick,300)*0.00008; d.lon+=Math.min(tick,300)*0.00005;}\nmsg.payload=JSON.stringify(d);return msg;",
+    "outputs": 1,
+    "x": 420,
+    "y": 160,
+    "wires": [
+      [
+        "out"
+      ]
+    ]
+  },
+  {
+    "id": "out",
+    "type": "mqtt out",
+    "z": "tab",
+    "name": "Publish telemetry",
+    "topic": "sentinel/telemetry",
+    "qos": "1",
+    "retain": "false",
+    "broker": "broker",
+    "x": 690,
+    "y": 160,
+    "wires": []
+  }
+]

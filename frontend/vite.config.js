@@ -1,0 +1,2 @@
+import {defineConfig} from 'vite';import fs from 'node:fs';
+export default defineConfig({plugins:[{name:'precache',closeBundle(){const files=fs.readdirSync('dist/assets').map(x=>'/assets/'+x);let s=fs.readFileSync('dist/sw.js','utf8');s=s.replace("'/manifest.webmanifest'","'/manifest.webmanifest',"+files.map(JSON.stringify).join(','));fs.writeFileSync('dist/sw.js',s)}}],server:{host:'0.0.0.0',proxy:{'/api':'http://localhost:8000','/ws':{target:'ws://localhost:8000',ws:true}}}})
