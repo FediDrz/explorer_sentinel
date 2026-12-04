@@ -1,4 +1,18 @@
 # explorer_sentinel
+**Explorer Sentinel — Autonomous Survival & Mission Intelligence Platform**
+
+Developed during Nuit de l'Info 2026, Explorer Sentinel is a digital assistance platform designed to improve the safety, autonomy and decision-making of explorers operating in extreme environments.
+
+The platform integrates three interconnected interfaces:
+- **Explorer Sentinel:** A mobile-first PWA for survival assistance, mission planning and emergency alerts.
+- **Star Command:** A real-time remote monitoring and emergency management dashboard.
+- **Simulation Lab:** An interactive virtual IoT environment powered by Node-RED, simulating environmental conditions, physiological measurements and emergency scenarios.
+
+The system combines real-time telemetry, MQTT communication, an intelligent rule-based risk engine and offline capabilities, without requiring physical IoT devices.
+
+**Tech Stack:** React, FastAPI, Python, PostgreSQL, Node-RED, Mosquitto MQTT, WebSockets, Nginx and Docker Compose.
+
+*Monitor. Predict. Protect.*
 # Explorer Sentinel
 Nuit de l'Info — functional software prototype, simulated expedition data only.
 
